@@ -714,6 +714,28 @@
             }
         })();
 
+        // Cifras del contador con kerning óptico (Alumni Sans 800): iguala el hueco entre dígitos
+        const DIGIT_SB = {0:[24,24],1:[10,33],2:[18,17],3:[14,19],4:[6,8],5:[19,19],6:[24,21],7:[7,13],8:[19,20],9:[19,24]};
+        function renderDayCount(n) {
+            const el = document.getElementById('days-count');
+            const str = String(n);
+            el.setAttribute('aria-label', str);
+            el.textContent = '';
+            const TARGET = 38; // hueco objetivo en milésimas de em
+            [...str].forEach((ch, i) => {
+                const s = document.createElement('span');
+                s.textContent = ch;
+                s.setAttribute('aria-hidden', 'true');
+                s.style.display = 'inline-block';
+                if (i > 0) {
+                    const gap = DIGIT_SB[str[i - 1]][1] + DIGIT_SB[ch][0];
+                    const adj = Math.max(-25, Math.min(25, TARGET - gap));
+                    s.style.marginLeft = (adj / 1000) + 'em';
+                }
+                el.appendChild(s);
+            });
+        }
+
         // --- INICIALIZACIÓN ---
         document.addEventListener('DOMContentLoaded', function() {
             const startDate = new Date(OBRAS_START_DATE + 'T00:00:00');
@@ -721,7 +743,7 @@
             today.setHours(0, 0, 0, 0);
             const diffTime = Math.abs(today - startDate);
             const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-            document.getElementById('days-count').textContent = diffDays;
+            renderDayCount(diffDays);
             loadActualidad();
         });
 
